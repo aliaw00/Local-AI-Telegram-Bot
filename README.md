@@ -1,64 +1,56 @@
-# Local AI Telegram Bot (llama.cpp Bridge)
+# 🤖 Local AI Telegram Bot (llama.cpp Bridge)
 
-An asynchronous, non-blocking Telegram Bot written in Python that interfaces with a local `llama.cpp` server (using its OpenAI-compatible completions API). It is optimized for multi-user concurrency and secured with access authorization.
+A clean, lightweight, and fully asynchronous Telegram Bot that connects directly to your local `llama.cpp` server (via its OpenAI-compatible API). Keep your conversations private and run them entirely on your own hardware!
 
-## Features
+---
 
-- **Local & Private:** No API calls to OpenAI, Anthropic, or external cloud LLM providers.
-- **Stateful Conversation (Memory):** Automatically persists conversation history in a local SQLite database, supporting multi-turn dialogue context.
-- **Real-Time Token Streaming:** Renders LLM output token-by-token in real time. Appends a trailing `"..."` during active generation to indicate progress.
-- **Conformant Chat-Template Sanitizer:** Merges consecutive messages of the same role, strips empty contents, and removes truncated leading assistant entries to strictly comply with `llama.cpp` Jinja role-alternating requirements.
-- **Request Serialization Lock:** Employs an asynchronous lock per user/chat to process incoming prompts sequentially, preserving message order and database sanity under concurrent loads.
-- **Asynchronous Execution:** Handles incoming messages concurrently across different users without blocking using `python-telegram-bot` (`block=False`) and `aiohttp`.
-- **Interactive Help Guide:** Displays an inline "glass button" markup on `/start` command that renders a formatted help manual using interactive callback queries.
-- **Clear Context Command:** Supports a `/clear` command to wipe context memory for a clean session.
-- **Access Control:** Secured by an explicit list of allowed numerical Telegram user IDs.
-- **Secure Configuration:** Sensitive tokens and endpoints are kept in an ignored `.env` file.
+## ✨ Features
 
-## Prerequisites
+- **🔒 100% Private & Local:** No external cloud API calls. Runs entirely on your own machine.
+- **💬 Conversation Memory:** Persists chat history in a local SQLite database for multi-turn chats.
+- **⚡ Real-Time Streaming:** Streams model responses token-by-token with an active generation indicator (`...`).
+- **🛡️ Jinja Sanitizer:** Automatically merges consecutive duplicate roles, cleans empty prompts, and handles context truncations to avoid template parser errors.
+- **🔒 Concurrency Protection:** Serializes concurrent inputs per user/chat using asynchronous locks to prevent race conditions.
+- **⚙️ Configurable:** Customize system prompts, history windows, and update intervals via a `.env` file.
+- **💡 Interactive Guide:** Includes an inline `/start` guide and support for a `/clear` command to reset memory.
 
-- **Python 3.8+**
-- A running instance of **llama.cpp** (with the server active, usually starting with `./llama-server` or `llama.cpp --server`). Make sure it hosts the chat completion endpoint (e.g. `/v1/chat/completions`).
+---
 
-## Installation
+## 🛠️ Getting Started
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/yourusername/local-ai-bot.git
-   cd local-ai-bot
-   ```
-
-2. **Create a virtual environment and activate it:**
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
-
-3. **Install the dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Set up environment variables:**
-   Copy the example environment file:
-   ```bash
-   cp .env.example .env
-   ```
-   Open `.env` and fill in your details:
-   - `TELEGRAM_TOKEN`: Your bot token received from [@BotFather](https://t.me/BotFather).
-   - `ALLOWED_USER_IDS`: Your Telegram User ID (you can get this from bots like `@userinfobot`). Multiple IDs can be separated by commas (e.g., `12345678,87654321`).
-   - `LLAMA_SERVER_URL`: The completion URL of your running llama-server (default is `http://127.0.0.1:1124/v1/chat/completions`).
-   - `DB_PATH`: The local SQLite history database filepath (default is `bot_history.db`).
-   - `HISTORY_LIMIT`: The rolling history window message limit (default is `10`).
-   - `SYSTEM_PROMPT`: The custom instructions defining the LLM assistant's persona.
-   - `STREAM_INTERVAL`: Throttling delay (in seconds) for editing Telegram streaming text (default is `1.5`).
-
-## Usage
-
-Start the bot with:
+### 1. Clone & Set Up
 ```bash
-python main.py
+git clone https://github.com/aliaw00/Local-AI-Telegram-Bot.git
+cd Local-AI-Telegram-Bot
+
+# Set up virtual environment
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
 ```
 
-Send `/start` to the bot on Telegram. If your ID is in `ALLOWED_USER_IDS`, the bot will respond and start accepting prompts!
-Send `/clear` at any time to wipe context history and start a new conversation.
+### 2. Configure Environment
+Copy `.env.example` to `.env` and fill in your details:
+```bash
+cp .env.example .env
+```
+Key configuration fields:
+- `TELEGRAM_TOKEN`: Your bot token from [@BotFather](https://t.me/BotFather).
+- `ALLOWED_USER_IDS`: Your Telegram ID (comma-separated list) to restrict access to your bot.
+- `LLAMA_SERVER_URL`: URL of your local llama.cpp server (default: `http://127.0.0.1:1124/v1/chat/completions`).
+
+---
+
+## 🚀 Run & Usage
+
+1. **Fire up your llama.cpp server:**
+   ```bash
+   ./llama-server -m path/to/model.gguf -c 2048 --port 1124
+   ```
+2. **Start the bot:**
+   ```bash
+   python main.py
+   ```
+3. **Usage:**
+   - Message the bot on Telegram to start chatting.
+   - Send `/clear` to erase the conversation history and start a fresh session.
