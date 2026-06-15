@@ -1,6 +1,8 @@
 """
-Main entry point for the Local AI Telegram Bot.
+main entry point for the local AI telegram bot.
 Initializes the Telegram application, registers handlers, and starts polling.
+
+
 """
 
 import sys
