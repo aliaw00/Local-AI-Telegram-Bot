@@ -69,9 +69,38 @@ except ValueError:
     logger.warning("Invalid STREAM_INTERVAL in environment. Defaulting to 1.5.")
     STREAM_INTERVAL = 1.5
 
+# --- AI Provider Configuration ---
+
+# AI Provider: 'local' for llama.cpp, 'openai' for OpenAI API, or custom OpenAI-compatible endpoint
+AI_PROVIDER = os.getenv("AI_PROVIDER", "local").lower()
+
+# OpenAI API Key (required for OpenAI and other cloud providers)
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+
+# OpenAI API URL (defaults to OpenAI, can be customized for other providers)
+OPENAI_API_URL = os.getenv(
+    "OPENAI_API_URL",
+    "https://api.openai.com/v1/chat/completions"
+)
+
+# Model name for OpenAI API (defaults to gpt-3.5-turbo)
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-3.5-turbo")
+
+# For local provider, use the llama.cpp server URL
+# For OpenAI provider, this is overridden by OPENAI_API_URL
+LLAMA_SERVER_URL = os.getenv(
+    "LLAMA_SERVER_URL", 
+    "http://127.0.0.1:1124/v1/chat/completions"
+)
+
 logger.info("Configuration loaded successfully.")
+logger.info(f"AI Provider: {AI_PROVIDER}")
 logger.info(f"Authorized Users Count: {len(ALLOWED_USER_IDS)}")
-logger.info(f"LLM Completion URL: {LLAMA_SERVER_URL}")
+if AI_PROVIDER == "local":
+    logger.info(f"LLM Completion URL: {LLAMA_SERVER_URL}")
+else:
+    logger.info(f"OpenAI API URL: {OPENAI_API_URL}")
+    logger.info(f"OpenAI Model: {OPENAI_MODEL}")
 logger.info(f"Database Path: {DB_PATH}")
 logger.info(f"History Limit (Messages): {HISTORY_LIMIT}")
 logger.info(f"Streaming Update Interval: {STREAM_INTERVAL}s")
